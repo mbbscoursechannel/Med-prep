@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d36"><title>MED PREP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--g:#173d36;--g2:#28564b;--bg:#f3f7f4;--ink:#17231f;--muted:#65756d;--line:#dce7df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--g);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#d6e6dd;font-size:13px}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:7px;overflow:auto;padding:11px;background:var(--bg)}
+nav button,.btn{border:0;border-radius:11px;padding:10px 13px;background:#e2ece5;color:var(--g);font-weight:700;white-space:nowrap}
+nav button.active,.primary{background:var(--g);color:#fff}
+main{max-width:900px;margin:auto;padding:4px 14px 35px}.tab{display:none}.tab.active{display:block}
+h2{font-size:19px;margin:17px 0 10px}.muted{color:var(--muted);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{font-size:25px;font-weight:800;color:var(--g)}.subject{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;color:var(--ink)}
+.subject b{display:block}.subject small{color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin-top:10px;color:#405149}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;margin:5px 0}
+button{cursor:pointer}.primary{border:0;border-radius:11px;padding:12px 15px;font-weight:750}.secondary{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.notice{padding:12px;border-radius:12px;background:#fff7e5;border:1px solid #eedba8;color:#6a5420;font-size:13px}
+.good{padding:12px;border-radius:12px;background:#eaf4ed;border:1px solid #cfe2d4;color:#24553b;font-size:13px}
+#mediaView{width:100%;max-height:60vh;background:#111;border-radius:12px}iframe{width:100%;height:65vh;border:1px solid var(--line);border-radius:12px}
+.qopt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;margin:7px 0}.qopt.chosen{border:2px solid var(--g);background:#edf5ef}
+.hidden{display:none!important}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><h1>MED PREP</h1><p>NEET PG • INI-CET | Your personal study companion</p></header>
+<nav>
+<button class="active" data-tab="home">Home</button><button data-tab="library">My Library</button><button data-tab="practice">Practice</button><button data-tab="progress">Progress</button><button data-tab="backup">Backup</button>
+</nav>
+<main>
+<section id="home" class="tab active">
+<h2>Study dashboard</h2>
+<div class="grid">
+<div class="card"><div class="muted">Saved resource records</div><div class="stat" id="resourceStat">0</div></div>
+<div class="card"><div class="muted">Questions attempted</div><div class="stat" id="attemptStat">0</div></div>
+<div class="card"><div class="muted">Overall accuracy</div><div class="stat" id="accuracyStat">—</div></div>
+</div>
+<h2>19 subjects</h2><div class="grid" id="subjects"></div>
+<div class="notice">Important: your 200 GB videos stay in their current phone folders. This app does not upload, move, or duplicate them. Pick a video when you want to play it. Browser permissions may need you to select it again next time.</div>
+</section>
+
+<section id="library" class="tab">
+<h2>My study library</h2>
+<p class="muted">Create a subject-wise index of your existing videos and PDFs. The app stores titles and file locations only—not the 200 GB files themselves.</p>
+<label>Subject</label><select id="subject"></select>
+<label>Resource type</label><select id="rtype"><option>Video lecture</option><option>Notes PDF</option><option>Question PDF</option><option>Answer PDF</option><option>Other</option></select>
+<label>Topic / lecture name</label><input id="topic" placeholder="Example: Preeclampsia">
+<label>Choose file from phone</label><input id="file" type="file" accept="video/*,application/pdf">
+<button class="primary" id="addResource">Add to library</button>
+<div id="libraryMessage" class="muted"></div>
+<label>Filter subject</label><select id="filter"><option value="">All subjects</option></select>
+<div class="card" id="resourceList">No resources added yet.</div>
+<div id="preview" class="card hidden"><div class="row"><b id="previewName">Preview</b><button class="secondary" id="closePreview">Close</button></div><div id="previewContent"></div></div>
+</section>
+
+<section id="practice" class="tab">
+<h2>Question practice</h2>
+<div class="notice">Add MCQs manually for now, or import a simple CSV question bank. A PDF is stored as a reference document; automatic extraction from scanned or complex PDFs is not guaranteed.</div>
+<div class="card">
+<h3 style="margin:0 0 8px">Create an MCQ</h3>
+<label>Subject</label><select id="qSubject"></select>
+<label>Topic</label><input id="qTopic" placeholder="Topic name">
+<label>Question</label><textarea id="qText" rows="3" placeholder="Type question"></textarea>
+<div class="grid">
+<div><label>Option A</label><input id="a"></div><div><label>Option B</label><input id="b"></div>
+<div><label>Option C</label><input id="c"></div><div><label>Option D</label><input id="d"></div>
+</div>
+<label>Correct answer</label><select id="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+<label>Explanation (optional)</label><textarea id="explanation" rows="2"></textarea>
+<button class="primary" id="saveQuestion">Save question</button>
+</div>
+<div class="card">
+<h3 style="margin:0 0 8px">Import MCQs from CSV</h3>
+<p class="muted">CSV columns: subject,topic,question,A,B,C,D,correct( A/B/C/D ),explanation. Save as UTF-8 .csv.</p>
+<input id="csvFile" type="file" accept=".csv,text/csv"><button class="secondary" id="importCsv">Import CSV</button><div id="importMessage" class="muted"></div>
+</div>
+<div class="card">
+<h3 style="margin:0 0 8px">Start a test</h3>
+<label>Subject</label><select id="testSubject"><option value="">All subjects</option></select>
+<label>Number of questions</label><select id="testCount"><option>5</option><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select>
+<button class="primary" id="startTest">Start test</button><div id="testArea"></div>
+</div>
+</section>
+
+<section id="progress" class="tab">
+<h2>My progress</h2><div class="grid">
+<div class="card"><div class="muted">Tests completed</div><div class="stat" id="testsDone">0</div></div>
+<div class="card"><div class="muted">Correct answers</div><div class="stat" id="correctTotal">0</div></div>
+<div class="card"><div class="muted">Accuracy</div><div class="stat" id="progressAccuracy">—</div></div>
+</div>
+<h2>Test history</h2><div class="card" id="history">No tests completed yet.</div>
+<h2>Subject-wise question bank</h2><div class="card" id="questionCounts"></div>
+</section>
+
+<section id="backup" class="tab">
+<h2>Backup & restore</h2>
+<div class="notice">Your library index, MCQs and scores are stored in this browser on this phone. Back them up regularly. The actual video/PDF files remain in their original folders and are not included in the backup.</div>
+<button class="primary" id="exportBackup">Download my app data backup</button>
+<label>Restore backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="secondary" id="restoreBackup">Restore backup</button>
+<div id="backupMessage" class="muted"></div>
+</section>
+</main>
+<script>
+const subjects=['Anatomy','Physiology','Biochemistry','Pathology','Pharmacology','Microbiology','Forensic Medicine','Community Medicine','ENT','Ophthalmology','Medicine','Surgery','Obstetrics & Gynaecology','Paediatrics','Orthopaedics','Dermatology','Psychiatry','Anaesthesia','Radiology'];
+const KEY='medprep_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"resources":[],"questions":[],"history":[]}');
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setupSelect(id,all=false){let el=document.getElementById(id);el.innerHTML=(all?'<option value="">All subjects</option>':'')+subjects.map(s=>`<option>${s}</option>`).join('')}
+['subject','filter','qSubject','testSubject'].forEach(id=>setupSelect(id,id==='filter'||id==='testSubject'));
+document.getElementById('subjects').innerHTML=subjects.map(s=>`<button class="subject" data-pick="${esc(s)}"><b>${esc(s)}</b><small>Open library →</small></button>`).join('');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');renderAll()});
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{document.getElementById('filter').value=b.dataset.pick;document.querySelector('[data-tab="library"]').click()});
+document.getElementById('addResource').onclick=()=>{let f=document.getElementById('file').files[0],topic=document.getElementById('topic').value.trim();if(!f||!topic){alert('Please enter a topic and choose a file.');return}data.resources.push({id:Date.now()+Math.random(),subject:subject.value,type:rtype.value,topic,fileName:f.name,mime:f.type,size:f.size});save();document.getElementById('libraryMessage').textContent='Added to your index. Select the file again when opening it.';document.getElementById('topic').value='';document.getElementById('file').value=''};
+function renderResources(){let f=filter.value;let list=data.resources.filter(r=>!f||r.subject===f);resourceList.innerHTML=list.length?list.map(r=>`<div class="item"><b>${esc(r.topic)}</b><div class="muted">${esc(r.subject)} • ${esc(r.type)} • ${esc(r.fileName)}</div><div class="row" style="margin-top:7px"><button class="secondary" data-open="${r.id}">Open file</button><button class="secondary" data-del="${r.id}">Remove</button></div></div>`).join(''):'No resources match this filter.';resourceList.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.resources=data.resources.filter(x=>String(x.id)!==b.dataset.del);save()});resourceList.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openResource(b.dataset.open))}
+filter.onchange=renderResources;
+async function openResource(id){let r=data.resources.find(x=>String(x.id)===String(id));if(!r)return;let picker=document.createElement('input');picker.type='file';picker.accept=r.mime.startsWith('video/')?'video/*':'.pdf,application/pdf';picker.onchange=()=>{let f=picker.files[0];if(!f)return;preview.classList.remove('hidden');previewName.textContent=r.topic+' — '+f.name;let url=URL.createObjectURL(f);previewContent.innerHTML=f.type.startsWith('video/')?'<video id="mediaView" controls playsinline></video>':'<iframe></iframe>';if(f.type.startsWith('video/'))document.getElementById('mediaView').src=url;else previewContent.querySelector('iframe').src=url;preview.scrollIntoView({behavior:'smooth'})};picker.click()}
+closePreview.onclick=()=>{preview.classList.add('hidden');previewContent.innerHTML=''};
+saveQuestion.onclick=()=>{let q=qText.value.trim(),opts=[a.value,b.value,c.value,d.value].map(x=>x.trim());if(!q||opts.some(x=>!x)){alert('Fill question and all four options.');return}data.questions.push({id:Date.now()+Math.random(),subject:qSubject.value,topic:qTopic.value,question:q,options:opts,correct:+correct.value,explanation:explanation.value});qText.value='';[a,b,c,d,qTopic,explanation].forEach(x=>x.value='');save();alert('Question saved.')};
+function parseCSV(text){let rows=[],row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
+importCsv.onclick=async()=>{let f=csvFile.files[0];if(!f){alert('Choose a CSV file.');return}let rows=parseCSV(await f.text()),added=0;for(let row of rows.slice(1)){if(row.length<9)continue;let ci='ABCD'.indexOf((row[7]||'').trim().toUpperCase());if(ci<0)continue;data.questions.push({id:Date.now()+Math.random(),subject:row[0],topic:row[1],question:row[2],options:row.slice(3,7),correct:ci,explanation:row[8]||''});added++}save();importMessage.textContent=`Imported ${added} questions.`};
+let activeTest=null;
+startTest.onclick=()=>{let s=testSubject.value,n=+testCount.value,pool=data.questions.filter(q=>!s||q.subject===s);if(!pool.length){testArea.innerHTML='<p class="muted">No MCQs found for this selection. Add questions manually or import a CSV bank.</p>';return}pool=pool.sort(()=>Math.random()-.5).slice(0,n);activeTest={pool,index:0,answers:[]};showQuestion()};
+function showQuestion(){let t=activeTest;if(!t)return;if(t.index>=t.pool.length){finishTest();return}let q=t.pool[t.index];testArea.innerHTML=`<div class="good">Question ${t.index+1} of ${t.pool.length}</div><div class="question">${esc(q.question)}</div>${q.options.map((o,i)=>`<button class="qopt" data-opt="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}<div class="row"><button class="primary" id="nextQ">Next</button></div>`;let chosen=null;testArea.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{chosen=+b.dataset.opt;testArea.querySelectorAll('[data-opt]').forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen')});nextQ.onclick=()=>{if(chosen===null){alert('Select an answer first.');return}t.answers.push(chosen);t.index++;showQuestion()}}
+function finishTest(){let t=activeTest,correctN=t.answers.reduce((n,a,i)=>n+(a===t.pool[i].correct?1:0),0);let result={date:new Date().toISOString(),subject:testSubject.value||'All subjects',total:t.pool.length,correct:correctN,accuracy:Math.round(correctN/t.pool.length*100)};data.history.unshift(result);data.attempted=(data.attempted||0)+t.pool.length;data.correct=(data.correct||0)+correctN;let review=t.pool.map((q,i)=>({q,ans:t.answers[i]}));activeTest=null;save();testArea.innerHTML=`<h3>Test completed</h3><div class="stat">${correctN}/${result.total} (${result.accuracy}%)</div>${review.map((x,i)=>`<div class="item"><b>${i+1}. ${esc(x.q.question)}</b><div class="muted">Your answer: ${'ABCD'[x.ans]} • Correct: ${'ABCD'[x.q.correct]}</div><div>${esc(x.q.explanation||'No explanation added.')}</div></div>`).join('')}`}
+function renderAll(){resourceStat.textContent=data.resources.length;attemptStat.textContent=data.attempted||0;let acc=(data.attempted||0)?Math.round((data.correct||0)/data.attempted*100)+'%':'—';accuracyStat.textContent=acc;testsDone.textContent=data.history.length;correctTotal.textContent=data.correct||0;progressAccuracy.textContent=acc;history.innerHTML=data.history.length?data.history.map(h=>`<div class="item"><b>${esc(h.subject)}</b><div class="muted">${new Date(h.date).toLocaleString()} • ${h.correct}/${h.total} correct • ${h.accuracy}%</div></div>`).join(''):'No tests completed yet.';questionCounts.innerHTML=subjects.map(s=>`<div class="item">${esc(s)} <b style="float:right">${data.questions.filter(q=>q.subject===s).length}</b></div>`).join('');renderResources()}
+exportBackup.onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='med-prep-backup.json';a.click();URL.revokeObjectURL(a.href)};
+restoreBackup.onclick=async()=>{let f=restoreFile.files[0];if(!f){alert('Choose a backup JSON file.');return}try{let d=JSON.parse(await f.text());if(!Array.isArray(d.resources)||!Array.isArray(d.questions)||!Array.isArray(d.history))throw Error();data=d;save();backupMessage.textContent='Backup restored.'}catch(e){backupMessage.textContent='Could not read this backup file.'}};
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
